@@ -124,7 +124,7 @@ with st.sidebar:
     st.divider()
     page = st.radio(
         "NAVIGATION",
-        ["Overview", "Add transaction", "Transactions", "Monthly budgets"],
+        ["Overview", "Add transaction", "Transactions", "Monthly budgets", "About"],
         label_visibility="visible",
     )
     st.divider()
@@ -272,6 +272,66 @@ elif page == "Transactions":
                     conn.execute("DELETE FROM transactions WHERE id = ?", (int(delete_id),))
                 st.success("Transaction deleted.")
                 st.rerun()
+
+elif page == "About":
+    st.subheader("About Campus Budget Tracker")
+    st.markdown(
+        """
+        Campus Budget Tracker is a simple, local-first personal finance app designed
+        to help students understand where their money goes and build healthier
+        spending habits.
+
+        **The goal:** make everyday budgeting easy without needing a complicated
+        spreadsheet or sharing personal financial data with an online service.
+        """
+    )
+    st.markdown("### What you can do")
+    feature_cols = st.columns(2)
+    with feature_cols[0]:
+        st.markdown(
+            """
+            - **Track income and expenses** with dates, categories and notes.
+            - **Understand your cash flow** with monthly income, spending,
+              balance and savings-rate summaries.
+            - **Set category budgets** and see how much of each limit you have used.
+            """
+        )
+    with feature_cols[1]:
+        st.markdown(
+            """
+            - **Find transactions quickly** using month, type and text filters.
+            - **Export records to CSV** for your own spreadsheet analysis.
+            - **Keep your data local** in a SQLite database on this computer.
+            """
+        )
+    st.markdown("### Screenshots")
+    st.caption("Interface previews below use illustrative sample transactions, not real personal financial data.")
+    screenshot_dir = APP_DIR / "assets" / "screenshots"
+    screenshot_tabs = st.tabs(["Dashboard", "Transactions", "Monthly budgets"])
+    screenshot_files = ["dashboard.svg", "transactions.svg", "budgets.svg"]
+    for tab, filename in zip(screenshot_tabs, screenshot_files):
+        with tab:
+            screenshot_path = screenshot_dir / filename
+            if screenshot_path.exists():
+                st.image(screenshot_path.read_text(encoding="utf-8"), use_container_width=True)
+            else:
+                st.info(f"Screenshot preview {filename} will appear here after the project assets are installed.")
+    st.markdown("### Technology")
+    st.markdown("**Python** · **Streamlit** · **SQLite** · **Pandas**")
+    st.markdown("### Privacy")
+    st.info(
+        "Your transactions and budgets are stored in the local data/budget.db file. "
+        "The app does not send your financial records to a remote service. "
+        "Back up this file yourself and keep it out of public Git repositories."
+    )
+    st.markdown("### Run the project")
+    st.code(
+        "git clone https://github.com/VeerPol/campus-budget-tracker.git\\n"
+        "cd campus-budget-tracker\\n"
+        "pip install -r requirements.txt\\n"
+        "streamlit run app.py",
+        language="bash",
+    )
 
 elif page == "Monthly budgets":
     st.subheader("Monthly budgets")
